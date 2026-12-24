@@ -57,6 +57,10 @@ h2{margin:0;font-size:31px;line-height:1.1;font-weight:700;font-style:italic;col
 #knoepfe{display:grid;gap:10px;width:100%;max-width:390px;margin:0 0 auto;flex:none}
 #knoepfe div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #knoepfe .knopf.leise{padding:8px 6px;font-size:18px}
+#rad{position:absolute;inset:0;z-index:6;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(64px + var(--oben)) 16px calc(14px + var(--unten))}#rad h2{font-size:29px}#radunten{display:grid;justify-items:center;gap:10px;width:100%;max-width:380px}#radunten button{pointer-events:auto}#radtext{margin:0;padding:10px 18px 12px;font-size:21px;line-height:1.2;font-style:italic;text-align:center;animation:rein .3s ease-out}#radunten .knopf{width:100%}#radselbst{color:var(--creme);font-style:italic;font-size:18px;min-height:44px;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 5px #30000c}
+#rezept{position:absolute;left:50%;transform:translateX(-50%);top:calc(66px + var(--oben));z-index:5;display:flex;align-items:center;gap:3px;padding:3px 10px 3px 12px;pointer-events:none;white-space:nowrap}#rezept b{font-style:italic;font-size:17px;margin-right:4px;color:var(--rot)}#rezept img{width:40px;height:40px;opacity:.75}#rezept img.jetzt{width:62px;height:62px;opacity:1;background:radial-gradient(#ffd978 35%,#ffd97800 70%);animation:sprung .3s ease-out}@keyframes sprung{from{transform:scale(.5)}}
+#zuruf{position:absolute;left:16px;right:16px;max-width:340px;margin:auto;top:calc(148px + var(--oben));z-index:6;padding:10px 16px;font-size:20px;line-height:1.2;font-style:italic;text-align:center;pointer-events:none;animation:rein .25s ease-out}
+#ort{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:20;background:#0a0d22}
 #warten{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:8;padding:12px 22px;font-size:21px;font-style:italic;white-space:nowrap;animation:puls 1.4s ease-in-out infinite}
 @keyframes puls{50%{opacity:.65}}
 #laden{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:#5d0a18;color:var(--creme);font-size:24px;font-style:italic}
@@ -65,6 +69,8 @@ h2{margin:0;font-size:31px;line-height:1.1;font-weight:700;font-style:italic;col
 <canvas id="c" aria-label="Spielbühne"></canvas>
 <div id="leiste" class="weg"><div id="plaetze"></div><div id="auftrag" aria-live="polite"></div><div id="stand"></div></div>
 <div id="start" class="blatt weg"><button class="knopf" id="los">Vorhang auf!</button><button class="knopf leise weg" id="weiter"></button></div>
+<div id="rad" class="weg"><h2>Was wird heute gespielt?</h2><div id="radunten"><p id="radtext" class="papier weg" role="status"></p><button class="knopf" id="radja"></button><button class="knopf leise weg" id="radneu"></button><button id="radselbst">Lieber selbst aussuchen</button></div></div>
+<div id="rezept" class="papier weg" aria-label="Rezept"></div><div id="zuruf" class="papier weg" role="status"></div>
 <div id="karte" class="blatt weg"><h2>Worauf hast du heute Hunger?</h2><p>Das wird deine Oper.</p><div class="netz"></div></div>
 <div id="plakate" class="blatt weg"><h2>Und was wird echt gekocht?</h2><p>Wisch durch die Plakate und tippe eins an.</p><div id="band"></div><div id="punkte" aria-hidden="true"></div></div>
 <div id="wunsch" class="blatt weg"><form class="papier"><label for="eigen">Welchen Kochkurs wünschst du dir?</label><input id="eigen" maxlength="40" autocomplete="off" placeholder="z. B. Sushi"><button class="knopf">Das soll es sein</button><button type="button" class="knopf leise" id="zurueck">Zurück zu den Plakaten</button></form></div>
@@ -76,5 +82,5 @@ h2{margin:0;font-size:31px;line-height:1.1;font-weight:700;font-style:italic;col
 <div id="warten" class="papier weg" role="status">Das Orchester stimmt …</div>
 <div id="laden">Das Orchester stimmt …</div>
 </div>
-<script src="bilder.js"></script><script src="texte.js"></script><script src="ton.js"></script><script src="spiel.js"></script>
+<script src="bilder.js"></script><script src="texte.js"></script><script src="muh.js"></script><script src="ton.js"></script><script src="akte.js"></script><script src="spiel.js"></script>
 </body></html>

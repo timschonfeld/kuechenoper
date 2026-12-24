@@ -93,7 +93,7 @@ const KUECHE = {
   bu: { name: 'Burger', fund: ['zwiebel', 'gurke', 'kaese'], mehr: ['tomate', 'salat', 'broetchen'] }
 };
 const NAME = { tomate: 'die Tomate', basilikum: 'das Basilikum', knoblauch: 'der Knoblauch', ingwer: 'der Ingwer', chili: 'die Chili', zwiebel: 'die rote Zwiebel', aubergine: 'die Aubergine', granat: 'der Granatapfel', minze: 'die Minze', gurke: 'die Gurke', kaese: 'der Halloumi' };
-const GEMEIN = ['titel', 'zu', 'hundkopf', 'hund', 'laterne', 'messer', 'vor_l', 'vor_r', 'volant', 'giebel', 'graben', 'graben_v', 'besen', 'hals', 'kelle', 'note1', 'note2', 'w_bravo', 'w_bravissimo', 'w_naja', 'w_da_capo', 'phantom', 'phantomklein', 'herz'];
+const GEMEIN = ['titel', 'zu', 'hundkopf', 'hund', 'laterne', 'messer', 'vor_l', 'vor_r', 'volant', 'giebel', 'graben', 'graben_v', 'besen', 'hals', 'kelle', 'note1', 'note2', 'w_bravo', 'w_bravissimo', 'w_naja', 'w_da_capo', 'phantom', 'phantomklein', 'herz', 'z_schuh', 'z_ente', 'z_hut'], RADB = ['rad', 'radnabe', 'radfuss', 'zeiger', 'kuhschatten', 'heu'], JAGD = ['raum1', 'raum2', 'raum3', 'truhe_zu', 'schachtel_u', 'kiste'];
 
 /* ================= Titel ================= */
 let szene = {
@@ -193,36 +193,12 @@ let stuecke = [];
 function halbiere(z, r, w, v = 1) { const k = 'z_' + z.art, q = z.q || 1; for (const m of [-1, 1]) stuecke.push({ k, f: FLEISCH[z.art], x: z.x, y: z.y, m, w, q, r: z.r, vx: Math.cos(w + Math.PI / 2) * m * 150 * v + (z.vx || 0) * .3, vy: Math.sin(w + Math.PI / 2) * m * 150 * v - 150, vr: m * zuf(1.5, 4), t: 1.6 }); schnipsel(z.x, z.y, 12, [FLEISCH[z.art], '#fff4d6', FLEISCH[z.art], '#f3b64a'], 300) }
 function stueckeMal(dt) {
   stuecke = stuecke.filter(h => (h.t -= dt) > 0 && h.y < 1000);
-  for (const h of stuecke) { h.vy += 720 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.w += h.vr * dt; h.r += h.vr * dt; X.save(); X.translate(h.x, h.y); X.rotate(h.w); X.save(); X.beginPath(); X.rect(-80, h.m > 0 ? 0 : -80, 160, 80); X.clip(); X.rotate(h.r - h.w); X.scale(h.q, h.q); const i = B[h.k], m = BILDER[h.k]; if (i && i.width) X.drawImage(i, m[2], m[3], m[0], m[1]); X.restore(); X.scale(h.q, h.q); X.fillStyle = 'rgba(40,0,10,.22)'; X.beginPath(); X.ellipse(0, h.m * 2.5, 30, 7.500, 0, 0, TAU); X.fill(); X.fillStyle = h.f; X.beginPath(); X.ellipse(0, 0, 30, 6.500, 0, 0, TAU); X.fill(); X.strokeStyle = 'rgba(255,255,255,.6)'; X.lineWidth = 1.2; X.stroke(); X.restore() }
+  for (const h of stuecke) { if (h.ganz) { h.vy += 720 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.r += h.vr * dt; mal(h.k, h.x, h.y, h.q, h.r); continue } h.vy += 720 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.w += h.vr * dt; h.r += h.vr * dt; X.save(); X.translate(h.x, h.y); X.rotate(h.w); X.save(); X.beginPath(); X.rect(-80, h.m > 0 ? 0 : -80, 160, 80); X.clip(); X.rotate(h.r - h.w); X.scale(h.q, h.q); const i = B[h.k], m = BILDER[h.k]; if (i && i.width) X.drawImage(i, m[2], m[3], m[0], m[1]); X.restore(); X.scale(h.q, h.q); X.fillStyle = 'rgba(40,0,10,.22)'; X.beginPath(); X.ellipse(0, h.m * 2.5, 30, 7.500, 0, 0, TAU); X.fill(); X.fillStyle = h.f; X.beginPath(); X.ellipse(0, 0, 30, 6.500, 0, 0, TAU); X.fill(); X.strokeStyle = 'rgba(255,255,255,.6)'; X.lineWidth = 1.2; X.stroke(); X.restore() }
 }
 let worte = []; const wort = (n, x, y, q = 1, d = .9) => worte.push({ n, x, y, q, t: 0, d, r: zuf(-.09, .03) });
 function worteMal(dt) { worte = worte.filter(w => (w.t += dt) < w.d); for (const w of worte) mal('w_' + w.n, klemm(w.x, links + 150 * w.q, links + VW - 150 * w.q), w.y - w.t * 26, w.q * (.5 + .5 * feder(Math.min(1, w.t / .22))), w.r, Math.min(1, (w.d - w.t) * 5)) }
 
-function schnittSzene(nr, wahl) {
-  const sek = Ton.schlag(wahl), K = KUECHE[wahl], abst = Math.max(1, Math.ceil([1.35, 1, .78][nr] / sek - .15)), dauer = [27, 30, 33][nr], VORL = 1.25, bekannt = K.fund.slice(0, nr + 1);
-  const plan = []; let k = Math.ceil(3 / sek), i = 0, alt = 195;
-  while (k * sek < dauer) { const T = k * sek, b = Math.min(VW, 430) / 2 - 78, doppelt = nr > 0 && i % (nr === 1 ? 5 : 4) === 3; let x; do x = 195 + zuf(-b, b); while (Math.abs(x - alt) < 45); alt = x; const y = zuf(oben + 262 + kopfY(), 540), art = Math.random() < .5 ? bekannt[i % bekannt.length] : K.mehr[i % 3]; if (doppelt) { const x1 = 195 - b * .62, x2 = 195 + b * .62, y1 = zuf(-45, 45); plan.push({ T, x: x1, yz: y + y1, art, d: 1 }, { T, x: x2, yz: y - y1, art: K.mehr[(i + 1) % 3], d: 1 }) } else plan.push({ T, x, yz: y, art }); i++; k += abst }
-  let kette = 0, best = 0, treffer = 0, fertig, aus = false, hund = { x: 195, y: 0, r: 0, sprung: 0 }, maul = null, hell = 0, tipp = nr === 0, letzter = -9; const G = 560;
-  $('#stand').innerHTML = `<i>${['Erster', 'Zweiter', 'Dritter'][nr]} Akt</i><br><span></span>`; const punkte = $('#stand span'), zeigKette = () => punkte.textContent = kette > 1 ? `${kette} in Folge` : 'Schneide im Takt!'; zeigKette();
-  Ton.lied(wahl, nr + 1, 1.2); wort('akt' + (nr + 1), 195, oben + VH * .42, .95, 2.4);
-  const lage = (z, t) => { const d = t - z.T; z.x0 = z.x0 ?? misch(195, z.x, .3); return { x: z.x + (z.x - z.x0) * d * .35, y: z.yz + .5 * G * d * d, r: d * 1.5 } };
-  const S = {
-    ende: new Promise(ok => fertig = ok), plan,
-    zug(a, p, weg) { if (weg < 16) return; const w = Math.atan2(p.y - a.y, p.x - a.x); for (const z of plan) if (z.da && !z.weg && abstand(z.px, z.py, a, p) < 50) S.treffer(z, w) },
-    treffer(z, w) { z.weg = 1; treffer++; kette++; best = Math.max(best, kette); const d = Math.abs(Ton.zeit - z.T), g = d < .15 ? 2 : d < .32 ? 1 : 0; halbiere({ art: z.art, x: z.px, y: z.py, r: z.pr, q: 1.12 }, 0, w); Ton.schnitt(kette % 6, g); if (navigator.vibrate) navigator.vibrate(g > 1 ? 16 : 9); hell = Math.min(1, hell + .25); letzter = zeit; if (kette % 10 === 0) { wort('bravissimo', 195, oben + VH * .5, 1, 1.2); Ton.applaus(1.1, .6); schnipsel(195, oben + VH * .5, 40, BUNT, 420) } else if (g > 1) wort('bravo', z.px, z.py - 56, .5, .7); zeigKette(); tipp = false },
-    mal(dt) {
-      const t = Ton.zeit, sch = t / sek; buehneHinten(wahl); hell = Math.max(0, hell - dt * .5);
-      if (hell) { X.save(); X.globalCompositeOperation = 'screen'; const g = X.createRadialGradient(195, 430, 0, 195, 430, 330); g.addColorStop(0, `rgba(255,226,150,${hell * .4})`); g.addColorStop(1, 'rgba(255,200,100,0)'); X.fillStyle = g; X.fillRect(links, oben, VW, VH); X.restore() }
-      // Ziele hinter dem Graben hochwerfen
-      for (const z of plan) { const d = t - z.T; if (z.weg || d < -VORL) continue; const q = lage(z, t); z.da = d > -.95; z.px = q.x; z.py = q.y; z.pr = q.r; if (d > .78) { z.weg = 1; kette = 0; zeigKette(); hund.sprung = .55; hund.zx = klemm(z.x, 90, 300); maul = z.art; Ton.haps(); if (Math.random() < .4) wort('naja', z.x, 640, .5, .8); spaeter(1.3, () => maul = null); continue }
-        const n = klemm(1 + d / .95, 0, 1); if (d < .2 && d > -.95) { X.save(); X.lineWidth = 4; X.strokeStyle = `rgba(255,246,214,${n * .9})`; X.setLineDash([3, 8]); X.lineCap = 'round'; X.beginPath(); X.arc(q.x, q.y, 48 + (1 - n) * 62, 0, TAU); X.stroke(); X.setLineDash([]); if (Math.abs(d) < .17) { X.strokeStyle = '#f3c14f'; X.lineWidth = 6; X.beginPath(); X.arc(q.x, q.y, 47, 0, TAU); X.stroke() } X.restore() } mal('z_' + z.art, q.x, q.y, 1.12, q.r) }
-      const dz = plan.filter(z => z.d && z.da && !z.weg); if (dz.length > 1 && dz[0].T === dz[1].T) { X.save(); X.strokeStyle = 'rgba(255,248,220,.75)'; X.lineWidth = 3; X.setLineDash([2, 9]); X.lineCap = 'round'; X.beginPath(); X.moveTo(dz[0].px, dz[0].py); X.lineTo(dz[1].px, dz[1].py); X.stroke(); X.restore() }
-      stueckeMal(dt); if (tipp && t > 1.7) { const z = plan.find(z => !z.weg && z.da); if (z) { const u = (zeit * 1.5) % 1; mal('messer', z.px + misch(-62, 62, u), z.py + misch(40, -40, u), .46, Math.PI * .8, Math.sin(u * Math.PI)) } }
-      hund.sprung = Math.max(0, hund.sprung - dt); if (hund.zx) hund.x += (hund.zx - hund.x) * Math.min(1, dt * 12); hund.y = -Math.sin(hund.sprung / .55 * Math.PI) * 62; hund.r = Math.sin(zeit * 2) * .05; buehneVorn(sch, hund, maul); teileMal(dt); worteMal(dt);
-      if (!aus && t > dauer + .9) { aus = true; Ton.applaus(3); wort(treffer > plan.length * .75 ? 'da_capo' : 'bravo', 195, oben + VH * .45, 1, 2); schnipsel(120, 420, 34, BUNT, 420); schnipsel(270, 420, 34, BUNT, 420); spaeter(2.1, () => fertig({ treffer, von: plan.length, best })) }
-    }
-  }; return S;
-}
+// schnittSzene, radSzene, ort3d und jagdSzene stehen in akte.js
 
 /* ================= Enthüllung und großes Finale ================= */
 function lunaSzene(wahl) {
@@ -274,23 +250,28 @@ function bandSzene(bild) {
 /* ================= Ablauf ================= */
 const wechsel = async (f) => { await vorhang(1); worte = []; stuecke = []; teile = []; spur = []; szene = f(); await warte(.12); vorhang(0) };
 const waehle = () => new Promise(ok => { const n = $('#karte .netz'); n.innerHTML = ''; for (const k in KUECHE) { const b = document.createElement('button'); b.innerHTML = `<img alt="" src="bilder/m_${k}.webp"><span>${KUECHE[k].name}</span>`; b.onclick = () => { zeig('#karte', false); Ton.fund(); ok(k) }; n.append(b) } zeig('#karte') });
-async function spiel(ab = 0, wahl = null) {
-  zeig('#start', false); if (!wahl) { szene = { mal: szene.mal }; Ton.lied('ouv', 1); wahl = await waehle(); merke({ wahl, runde: 0 }) }
-  const K = KUECHE[wahl]; await brauche([...GEMEIN, ...kuechenBilder(wahl)]);
-  if (ab === 0) {
-    ladeAlle(raumBilder(0)); let dunkel = 0; const buehne = { mal(dt) { buehneHinten(wahl); buehneVorn(zeit * 2); if (dunkel) { X.fillStyle = `rgba(3,4,22,${Math.min(.93, (zeit - dunkel) * 3)})`; X.fillRect(links, oben, VW, VH) } } };
-    szene = buehne; await warte(.1); await vorhang(0); Ton.applaus(1.6, .7); await sag('Der Labrador', 'Willkommen zur Premiere, Rika! Gleich beginnt die große Küchenoper.'.replace('Rika', TEXTE.name)); Ton.lied('stille'); Ton.dunkel(); dunkel = zeit; await warte(.9); Ton.muh(.09); await warte(1);
-    await sag('Der Labrador', 'Wuff! Die Partitur ist weg! Und auf der Rückseite stand das Geheimrezept.'); await sag('Der Labrador', 'Ein Phantom geht um. Nimm dein Messer und die Laterne. Ich komme mit!'); Ton.wuff();
+async function spiel(ab = 0, wahl = null, teil = 0) {
+  zeig('#start', false);
+  if (!wahl) { Ton.lied('ouv', 1); szene = { mal: szene.mal }; await brauche(RADB); const S = szene = radSzene(); wahl = await S.ende; szene = { mal: S.mal }; if (!wahl) wahl = await waehle(); merke({ wahl, runde: 0, teil: 0 }) }
+  const alles = [...GEMEIN, ...kuechenBilder(wahl)]; await brauche(alles);
+  if (ab === 0 && !teil) {
+    let dunkel = 0; const buehne = { mal(dt) { buehneHinten(wahl); buehneVorn(zeit * 2); if (dunkel) { X.fillStyle = `rgba(3,4,22,${Math.min(.93, (zeit - dunkel) * 3)})`; X.fillRect(links, oben, VW, VH) } } };
+    szene = buehne; await warte(.1); await vorhang(0); Ton.applaus(1.6, .7); await sag('Der Labrador', 'Willkommen zur Premiere, Rika! Gleich beginnt die große Küchenoper.'.replace('Rika', TEXTE.name)); Ton.lied('stille'); Ton.dunkel(); dunkel = zeit; await warte(.9); Ton.muh(.12); await warte(1.6);
+    await sag('Der Labrador', 'Wuff! Die Partitur ist weg! Und auf der Rückseite stand das Geheimrezept.'); await sag('Der Labrador', 'Ein Phantom geht um. Nimm dein Messer und die Lampe. Wenn du nicht weiterweißt, frag mich!'); Ton.wuff();
   }
   for (let r = ab; r < 3; r++) {
-    merke({ runde: r }); await brauche(raumBilder(r));
-    let S; await wechsel(() => { S = sucheSzene(r, wahl); Ton.lied('schleich', r + 1, .3); plaetze(K.fund, r); $('#stand').innerHTML = ''; zeig('#plaetze'); zeig('#auftrag'); zeig('#leiste'); return S }); await S.ende;
-    ladeAlle(r < 2 ? raumBilder(r + 1) : LUNA); let C; Ton.lied('stille'); await vorhang(1); zeig('#plaetze', false); zeig('#auftrag', false); worte = []; stuecke = []; teile = []; szene = C = schnittSzene(r, wahl); vorhang(0); await C.ende;
+    if (r > ab || !teil) {
+      merke({ runde: r, teil: 0 }); await vorhang(1); dialogZu(); zeig('#leiste', false); if (!await ort3d(r, wahl)) { await brauche(raumBilder(r)); let S; await wechsel(() => { S = sucheSzene(r, wahl); Ton.lied('schleich', r + 1, .3); plaetze(KUECHE[wahl].fund, r); $('#stand').innerHTML = ''; zeig('#plaetze'); zeig('#auftrag'); zeig('#leiste'); return S }); await S.ende }
+    }
+    merke({ runde: r, teil: 1 }); ladeAlle(r < 2 ? [] : JAGD.concat(LUNA)); Ton.lied('stille'); await vorhang(1); zeig('#plaetze', false); zeig('#auftrag', false); zeig('#leiste', false); worte = []; stuecke = []; teile = []; szene = { mal() { buehneHinten(wahl); buehneVorn(0) } }; vorhang(0); await warte(.5);
+    if (r === 0) await sag('Der Labrador', 'Jetzt wird geschnitten! Oben steht das Rezept. Schneide genau in dieser Reihenfolge.'); else await sag('Der Labrador', ['', 'Das Phantom wirft wieder Unsinn dazwischen. Schuhe gehören nicht ins Essen!', 'Letzter Akt! Jetzt wird es schnell. Augen auf das Rezept!'][r]);
+    zeig('#leiste'); const C = szene = schnittSzene(r, wahl); await C.ende;
   }
   await finale(wahl);
 }
 async function finale(wahl) {
-  merke({ runde: 3 }); await brauche([...GEMEIN, ...LUNA]); zeig('#leiste', false); let S;
+  merke({ runde: 3, teil: 0 }); await brauche([...GEMEIN, ...LUNA, ...JAGD]); zeig('#leiste', false); let S;
+  await wechsel(() => { Ton.lied('stille'); return { mal() { mal('raum1', links, 0); X.fillStyle = 'rgba(8,6,40,.4)'; X.fillRect(links, oben, VW, VH); mal('phantom', 330, 548 + Math.sin(zeit * 2) * 3, 1.02); mal('hund', 26, 716, .74) } } }); await warte(.5); Ton.muh(.2); await sag('Der Labrador', 'Da! Das Phantom ist hinter der Bühne. Hinterher!'); let J; Ton.lied('tell', 2, .2); szene = J = jagdSzene(); await J.ende; $('#zuruf').classList.add('weg');
   await wechsel(() => { Ton.lied('stille'); return S = lunaSzene(wahl) }); await warte(.7); sag('Der Labrador', 'Psst. Da leuchtet etwas. Tipp auf das Herz!'); spaeter(8, () => S.aufdecken()); await S.herz; dialogZu();
   Ton.tusch(); schnipsel(195, 400, 70, BUNT, 520); await warte(.8); S.zeigTitel(); Ton.muh(.26); Ton.applaus(2.2, .7); await warte(1.5);
   await sag('Luna', 'Muh. Ertappt! Ich bin das Phantom. Das Rezept lag da so herum, und ich hatte Hunger.'); S.schlucken(); await warte(.7); S.demaskieren(); Ton.muh(.13, 1.55);
@@ -313,7 +294,7 @@ function gutschein(k) {
   const z = $('#zettel'), t = (q, w) => { const e = z.querySelector(q); e.textContent = w; e.style.display = w ? '' : 'none' }; t('h1', TEXTE.gutscheinTitel); t('.fuer', (TEXTE.name ? `für ${TEXTE.name}: ` : '') + TEXTE.gutscheinText); t('.kurs', k.name); t('.oper', `„${k.oper}“`); t('.gruss', TEXTE.gruss); t('.von', TEXTE.absender);
   z.querySelector('img').src = 'bilder/' + (KUECHE[k.bild] ? 'g_' + k.bild : 'cloche') + '.webp'; const text = TEXTE.nachricht(k.name); szene = dunkelSzene(); schnipsel(195, 300, 60, BUNT, 500); const alt = szene.mal; szene.mal = dt => { alt(); teileMal(dt) }; Ton.lied('ouv', 2); zeig('#start', false); zeig('#schein'); $('#schein').scrollTop = 0;
   $('#senden').textContent = 'Wahl verschicken'; $('#senden').onclick = async () => { if (navigator.share) { try { await navigator.share({ text }) } catch (e) { if (e.name !== 'AbortError') location.href = 'https://wa.me/?text=' + encodeURIComponent(text) } } else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener') };
-  $('#bild').onclick = () => bildSichern(k); $('#anders').onclick = () => { zeig('#schein', false); kurswahl() }; $('#nochmal').onclick = async () => { zeig('#schein', false); await vorhang(1); stand = { kurs: stand.kurs }; merke({ runde: 0, wahl: null }); titelbild() };
+  $('#bild').onclick = () => bildSichern(k); $('#anders').onclick = () => { zeig('#schein', false); kurswahl() }; $('#nochmal').onclick = async () => { zeig('#schein', false); await vorhang(1); stand = { kurs: stand.kurs }; merke({ runde: 0, teil: 0, wahl: null }); try { localStorage.removeItem('kuechenoper-ort') } catch (e) { } titelbild() };
 }
 async function bildSichern(k) {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1500; const g = c.getContext('2d'), F = '"Bodoni 72",Didot,Georgia,serif'; g.fillStyle = '#8d1325'; g.fillRect(0, 0, 1080, 1500); g.fillStyle = '#fff4dc'; g.fillRect(50, 50, 980, 1400); g.strokeStyle = '#d9a441'; g.lineWidth = 6; g.strokeRect(80, 80, 920, 1340); g.lineWidth = 2; g.strokeRect(94, 94, 892, 1312); g.textAlign = 'center';
@@ -324,16 +305,16 @@ async function bildSichern(k) {
 const titelSzene = szene;
 function titelbild() {
   szene = titelSzene; vor = vorZiel = 1; Ton.lied('stille'); zeig('#start'); const w = $('#weiter'), r = stand.runde; let f = null;
-  if (stand.kurs) { w.textContent = 'Zum Gutschein'; f = async () => { zeig('#start', false); szene = dunkelSzene(); await brauche([...GEMEIN, 'cloche']); gutschein(stand.kurs); vorhang(0) } } else if (stand.wahl && r > 0) { w.textContent = r > 3 ? 'Zur Kurswahl' : r === 3 ? 'Weiter zum Finale' : `Weiter mit Akt ${r + 1}`; f = async () => { zeig('#start', false); if (r > 3) return kurswahl(); if (r === 3) { await brauche(kuechenBilder(stand.wahl)); return finale(stand.wahl) } spiel(r, stand.wahl) } }
+  if (stand.kurs) { w.textContent = 'Zum Gutschein'; f = async () => { zeig('#start', false); szene = dunkelSzene(); await brauche([...GEMEIN, 'cloche']); gutschein(stand.kurs); vorhang(0) } } else if (stand.wahl && (r > 0 || stand.teil)) { w.textContent = r > 3 ? 'Zur Kurswahl' : r === 3 ? 'Weiter zum Finale' : `Weiter mit Akt ${r + 1}`; f = async () => { zeig('#start', false); if (r > 3) return kurswahl(); if (r === 3) { await brauche(kuechenBilder(stand.wahl)); return finale(stand.wahl) } spiel(r, stand.wahl, stand.teil || 0) } }
   zeig('#weiter', !!f); w.onclick = () => { Ton.wecken(); f() }; $('#los').onclick = () => { Ton.wecken(); Ton.applaus(1.2, .4); spiel() };
 }
 
 /* ---- Schleife ---- */
 let vorher = 0;
 function bild(j) {
-  requestAnimationFrame(bild); const dt = Math.min(.05, (j - vorher) / 1000 || 0); vorher = j; zeit += dt; Ton.tick(dt); for (const f of [...warter]) f();
+  requestAnimationFrame(bild); if (ortAn) { vorher = j; return } const dt = Math.min(.05, (j - vorher) / 1000 || 0); vorher = j; zeit += dt; Ton.tick(dt); for (const f of [...warter]) f();
   X.setTransform(s * dpr, 0, 0, s * dpr, -links * s * dpr, -oben * s * dpr); X.globalAlpha = 1; szene.mal(dt); vorhangMal(dt); if (szene.drueber) szene.drueber(dt); if (vor < .5) spurMal();
 }
 addEventListener('resize', groesse); if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (document.activeElement !== $('#eigen')) groesse() });
-document.addEventListener('visibilitychange', () => { Ton.pause(document.hidden); vorher = performance.now() });
-groesse(); ladeAlle(['titel', 'zu', 'hundkopf']).then(() => { zeig('#laden', false); titelbild(); ladeAlle(['m_it', 'm_in', 'm_or', 'm_bu']).then(() => ladeAlle(GEMEIN)).then(() => ladeAlle(raumBilder(0))) }); requestAnimationFrame(bild);
+document.addEventListener('visibilitychange', () => { if (!ortAn) Ton.pause(document.hidden); vorher = performance.now() });
+groesse(); ladeAlle(['titel', 'zu', 'hundkopf']).then(() => { zeig('#laden', false); titelbild(); ladeAlle(['m_it', 'm_in', 'm_or', 'm_bu']).then(() => ladeAlle(RADB)).then(() => ladeAlle(GEMEIN)).then(() => ['three.min.js', 'modelle.js', 'klang.js', 'welt.js', 'ort1.js', 'ort2.js', 'ort3.js'].forEach(n => fetch('3d/' + n).catch(() => { }))) }); requestAnimationFrame(bild);
