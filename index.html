@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#5d0a18">
+<link rel="icon" href="bilder/herz.webp">
+<title>Das Phantom der Küchenoper</title>
+<style>
+:root{--rot:#8d1325;--tief:#3a0a16;--creme:#fff4dc;--gold:#d9a441;--oben:env(safe-area-inset-top,0px);--unten:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#14060d;color:var(--tief);font-family:"Bodoni 72","Bodoni 72 Oldstyle",Didot,"Noto Serif Display","Noto Serif",Georgia,serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;position:fixed;inset:0}
+#rahmen{position:absolute;inset:0;margin:auto;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.weg{display:none!important}
+.papier{background:var(--creme);box-shadow:0 1px 0 #fff inset,0 8px 22px rgba(10,0,8,.45);border-radius:3px}
+.knopf{display:block;min-height:54px;padding:12px 28px;background:linear-gradient(135deg,#f8dc8b,#d9a441 45%,#c08a30 78%,#efc968);color:var(--tief);font-size:23px;font-weight:700;box-shadow:0 1px 0 #ffeebc inset,0 6px 14px rgba(10,0,8,.45);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);text-align:center;text-decoration:none}
+.knopf.leise{background:#fff4dc;font-size:19px;min-height:48px;font-weight:400}
+.knopf:active{transform:translateY(2px)}
+#ton{position:absolute;right:12px;top:calc(10px + var(--oben));width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#f8dc8b,#d9a441 50%,#b57b25);border:3px solid var(--tief);display:grid;place-items:center;z-index:9;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+#ton svg{width:24px;height:24px}
+#stumm-hinweis{position:absolute;right:66px;top:calc(18px + var(--oben));z-index:9;padding:5px 12px;font-size:16px}
+#leiste{position:absolute;left:12px;top:calc(10px + var(--oben));right:70px;z-index:5;pointer-events:none;color:#ffedc2;font-size:20px;line-height:1.15;text-shadow:0 1px 4px rgba(20,0,10,.7)}
+#leiste i{font-size:23px}#stand span{font-size:17px}
+#plaetze{display:flex;gap:8px;margin-bottom:8px}
+#plaetze span{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:#0b1233;display:grid;place-items:center;color:#8494dd;font-size:24px;overflow:hidden}
+#plaetze span.da{background:#f6dc9a}#plaetze img{width:54px;height:54px;margin:-6px}
+#auftrag{display:inline-block;background:rgba(8,12,44,.82);border-left:3px solid var(--gold);padding:6px 12px 7px;font-size:19px;max-width:280px}
+#dialog{position:absolute;left:12px;right:12px;bottom:calc(16px + var(--unten));max-width:460px;margin:auto;padding:20px 20px 16px;z-index:7;text-align:left;font-size:21px;line-height:1.28;width:auto;display:block;animation:rein .28s ease-out}
+#dialog b{position:absolute;top:-15px;left:14px;background:var(--rot);color:var(--creme);padding:3px 14px 4px;font-size:17px;font-weight:400;font-style:italic;box-shadow:0 3px 7px rgba(0,0,0,.35)}
+#dialog small{display:block;text-align:right;font-size:16px;color:#8a5a3a;margin-top:6px}
+@keyframes rein{from{transform:translateY(24px);opacity:0}}
+.blatt{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(66px + var(--oben)) 16px calc(18px + var(--unten));gap:14px}
+#start{justify-content:flex-end;padding-bottom:calc(150px + var(--unten))}
+h2{margin:0;font-size:31px;line-height:1.1;font-weight:700;font-style:italic;color:var(--creme);text-align:center;text-shadow:0 2px 8px rgba(30,0,10,.7);text-wrap:balance}
+.blatt p{margin:0;color:var(--creme);font-size:19px;text-align:center;text-shadow:0 1px 6px rgba(30,0,10,.8);text-wrap:balance}
+#karte .netz{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;width:100%;max-width:380px}
+#karte button{color:var(--creme);font-size:21px;font-style:italic;text-shadow:0 1px 5px #30000c;display:flex;flex-direction:column;align-items:center;gap:2px}
+#karte img{width:100%;max-width:158px;max-height:25vh;object-fit:contain}
+#karte button:active img,#plakate button:active img{transform:scale(.96)}
+#plakate{padding-left:0;padding-right:0;gap:8px}
+#band{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;padding:4px calc(50% - min(33vw,17vh,124px));scrollbar-width:none;touch-action:pan-x}
+#band::-webkit-scrollbar{display:none}
+#band button{flex:0 0 min(66vw,34vh,248px);scroll-snap-align:center}
+#band img{width:100%;display:block}
+#punkte{display:flex;gap:9px}#punkte i{width:10px;height:10px;border-radius:50%;background:#fff4dc55}#punkte i.an{background:#f3d27c}
+#wunsch input{width:100%;font:inherit;font-size:22px;padding:12px 14px;border:2px solid var(--gold);background:#fffdf6;color:var(--tief);border-radius:2px;-webkit-user-select:text;user-select:text}
+#wunsch form{padding:22px 18px;width:100%;max-width:390px;display:grid;gap:14px}#wunsch label{font-size:23px;font-style:italic}
+#schein{overflow-y:auto;justify-content:flex-start;padding-top:calc(62px + var(--oben));background:rgba(30,2,14,.55);touch-action:pan-y}
+#zettel{width:100%;max-width:390px;padding:12px;text-align:center;margin:auto 0 0;flex:none}
+#zettel>div{border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:-7px;padding:14px 16px 15px}
+#zettel h1{margin:0;font-size:39px;line-height:1;font-style:italic;color:var(--rot)}
+#zettel p{color:var(--tief);text-shadow:none;font-size:19px;margin:5px 0}
+#zettel img{width:172px;max-width:70%;margin:-2px auto -8px;display:block}
+#zettel .kurs{font-size:29px;line-height:1.1;font-weight:700;color:var(--rot);margin:8px 0 2px;overflow-wrap:anywhere}
+#zettel .gruss{font-style:italic;font-size:20px;margin-top:12px;line-height:1.25}
+#knoepfe{display:grid;gap:10px;width:100%;max-width:390px;margin:0 0 auto;flex:none}
+#knoepfe div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#knoepfe .knopf.leise{padding:8px 6px;font-size:18px}
+#laden{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:#5d0a18;color:var(--creme);font-size:24px;font-style:italic}
+</style></head><body>
+<div id="rahmen">
+<canvas id="c" aria-label="Spielbühne"></canvas>
+<div id="leiste" class="weg"><div id="plaetze"></div><div id="auftrag" aria-live="polite"></div><div id="stand"></div></div>
+<div id="start" class="blatt weg"><button class="knopf" id="los">Vorhang auf!</button><button class="knopf leise weg" id="weiter"></button></div>
+<div id="karte" class="blatt weg"><h2>Worauf hast du heute Hunger?</h2><p>Das wird deine Oper.</p><div class="netz"></div></div>
+<div id="plakate" class="blatt weg"><h2>Und was wird echt gekocht?</h2><p>Wisch durch die Plakate und tippe eins an.</p><div id="band"></div><div id="punkte" aria-hidden="true"></div></div>
+<div id="wunsch" class="blatt weg"><form class="papier"><label for="eigen">Welchen Kochkurs wünschst du dir?</label><input id="eigen" maxlength="40" autocomplete="off" placeholder="z. B. Sushi"><button class="knopf">Das soll es sein</button><button type="button" class="knopf leise" id="zurueck">Zurück zu den Plakaten</button></form></div>
+<div id="schein" class="blatt weg"><div id="zettel" class="papier"><div><h1></h1><p class="fuer"></p><img alt=""><p class="kurs"></p><p class="oper"></p><p class="gruss"></p><p class="von"></p></div></div>
+<div id="knoepfe"><button class="knopf" id="senden">Wahl verschicken</button><div><button class="knopf leise" id="bild">Als Bild sichern</button><button class="knopf leise" id="anders">Doch anders</button></div><button class="knopf leise" id="nochmal">Noch einmal spielen</button></div></div>
+<button id="dialog" class="papier weg" aria-live="polite"><b></b><span></span><small>Weiter ›</small></button>
+<span id="stumm-hinweis" class="papier weg">Ton ist aus</span>
+<button id="ton" aria-label="Ton an oder aus"></button>
+<div id="laden">Das Orchester stimmt …</div>
+</div>
+<script src="bilder.js"></script><script src="texte.js"></script><script src="ton.js"></script><script src="spiel.js"></script>
+</body></html>
