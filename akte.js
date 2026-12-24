@@ -7,7 +7,7 @@ function radSzene() {
   let w = 0, v = 0, lauf = null, feld = -1, schlag = 0, fertig, kuh = 0, kuhZiel = 0, fress = false, U = 0, ky = 2000, hunger = 0, heu = [], kau = 0, hund = 0, drehs = 0, letzteKuh = -1, kuhN = 0, wackel = 0; const q = () => Math.min(1.02, (VW - 14) / 380), cy = () => oben + VH * (VH < 780 ? .45 : .43), G = TAU / 8, K = $('#rad');
   const text = t => { const e = $('#radtext'); e.textContent = t; e.classList.toggle('weg', !t); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = '' }, knopf = (a, f, b, g) => { const x = $('#radja'), y = $('#radneu'); x.classList.toggle('weg', !a); x.textContent = a || ''; x.onclick = f; y.classList.toggle('weg', !b); y.textContent = b || ''; y.onclick = g };
   const S = {
-    ende: new Promise(ok => fertig = ok), get steht() { return !lauf && !hunger }, get feld() { return feld },
+    ende: new Promise(ok => fertig = ok), davor: true, get steht() { return !lauf && !hunger }, get feld() { return feld },
     dreh(ziel) {
       if (lauf || hunger) return; Ton.wecken(); text(''); knopf(); kuhZiel = 0; hund = 0; drehs++; if (ziel === undefined) { if (drehs < 3) ziel = letzteKuh < 0 ? (Math.random() < .5 ? 1 : 7) : 8 - letzteKuh; else do ziel = Math.random() * 8 | 0; while (ziel === feld || (RAD[ziel].muh && drehs < 5)) } if (RAD[ziel].muh) letzteKuh = ziel;
       const e = w - (w % TAU) + TAU * (ruhig ? 2 : 5) - ziel * G + zuf(-.28, .28) * G; lauf = { a: w, e: e < w + TAU ? e + TAU : e, t: zeit, d: ruhig ? 1.6 : 4.4, ziel }
@@ -18,13 +18,14 @@ function radSzene() {
       else if (F.frei) { Ton.tusch(); text(F.s); knopf('Küche aussuchen', () => S.nimm(null), 'Noch mal drehen', () => S.dreh()) }
       else if (F.wuff) { hund = zeit; Ton.wuff(); text(F.s); knopf('Noch mal drehen', () => S.dreh()) }
       else if (++kuhN % 2) { kuhZiel = 1; fress = false; Ton.muh(.34); text('Moooooo! Nochmal!'); knopf('Noch mal drehen', () => S.dreh()) }
-      else { hunger = 3; kuhZiel = 1; fress = true; $('#radselbst').style.visibility = 'hidden'; Ton.muh(.34, .94, 2.7); text('Moooo, ich hab Hunger!'); await warte(1.1); $('#radtext').textContent = 'Moooo, ich hab Hunger! Tippe auf das Heu.'; heu = [0, 1, 2].map(j => ({ x: 195 + (j - 1) * 112, y: U - 58, t0: zeit + j * .12, r: zuf(-.2, .2) })) }
+      else { hunger = 3; kuhZiel = 1; fress = true; $('#radselbst').style.visibility = 'hidden'; Ton.muh(.34, .94, 2.7); text('Moooo, ich hab Hunger!'); await warte(1.1); $('#radtext').textContent = 'Moooo, ich hab Hunger! Tippe auf das Heu.'; heu = [0, 1, 2].map(j => ({ x: 195 + (j - 1) * 112, get y() { return U - 58 }, t0: zeit + j * .12, r: zuf(-.2, .2) })) }
     },
     fuetter(h) { if (h.weg) return; h.weg = zeit; Ton.klick(); spaeter(.42, () => { Ton.haps(); kau = zeit; schnipsel(195, maul(), 16, ['#e8c163', '#f3d98a', '#b98b36'], 240); if (--hunger === 0) spaeter(1, () => { heu = []; Ton.muh(.24, 1.04, 1.5); text('Mampf. Danke! Jetzt darfst du weiterdrehen.'); $('#radselbst').style.visibility = ''; fress = false; spaeter(1.6, () => kuhZiel = 0); knopf('Weiterdrehen', () => S.dreh()) }) }) },
     nimm(k) { K.classList.add('weg'); knopf(); text(''); Ton.fund(); fertig(k) },
     heuPos: () => heu.filter(h => !h.weg)[0],
-    tipp(p) { const h = heu.find(h => !h.weg && Math.hypot(p.x - h.x, p.y - h.y) < 70); if (h) return S.fuetter(h); if (kuh > .4 && Math.hypot(p.x - 195, p.y - (maul() - 70)) < 110) { wackel = zeit; return Ton.muh(.2, 1.02, 1.4) } if (Math.hypot(p.x - 195, p.y - cy()) < 195 && !lauf && (feld < 0 || RAD[feld].wuff || RAD[feld].muh)) S.dreh() },
-    zug(a, p, weg) { if (weg > 60 && Math.hypot(p.x - 195, p.y - cy()) < 200 && feld < 0) S.dreh() },
+    runter(p) { if (!hunger) return; const h = heu.filter(h => !h.weg).sort((a, b) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(p.x - b.x, p.y - b.y))[0]; if (h && Math.hypot(p.x - h.x, p.y - h.y) < 95) S.fuetter(h) },
+    tipp(p) { if (heu.some(h => zeit - h.weg < .7)) return; if (kuh > .4 && Math.hypot(p.x - 195, p.y - (maul() - 70)) < 110) { wackel = zeit; return Ton.muh(.2, 1.02, 1.4) } if (Math.hypot(p.x - 195, p.y - cy()) < 195 && !lauf && (feld < 0 || RAD[feld].wuff || RAD[feld].muh)) S.dreh() },
+    zug(a, p) { if (!lauf && !hunger && runter && Math.hypot(p.x - runter.x, p.y - runter.y) > 32 && Math.hypot(runter.x - 195, runter.y - cy()) < 205 && (feld < 0 || RAD[feld].wuff || RAD[feld].muh)) { runter = { ...runter, x: 1e4 }; S.dreh() } },
     mal() { X.fillStyle = '#5d0a18'; X.fillRect(links, oben, VW, VH) },
     drueber(dt) {
       const g = X.createRadialGradient(195, cy(), 60, 195, cy(), 330); g.addColorStop(0, 'rgba(255,206,120,.42)'); g.addColorStop(1, 'rgba(255,170,80,0)'); X.fillStyle = g; X.fillRect(links, oben, VW, VH);

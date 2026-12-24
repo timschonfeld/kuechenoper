@@ -49,10 +49,10 @@ let zeiger = null, runter = null;
 cv.addEventListener('pointerdown', e => { Ton.wecken(); if (zeiger !== null) return; zeiger = e.pointerId; try { cv.setPointerCapture(zeiger) } catch (x) { } const p = punkt(e); finger = { ...p, an: true }; runter = p; spur = [p]; szene.runter && szene.runter(p) });
 cv.addEventListener('pointermove', e => {
   if (e.pointerId !== zeiger) return; for (const q of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).concat(e)) {
-    const p = punkt(q), a = spur[spur.length - 1] || p; if (Math.hypot(p.x - a.x, p.y - a.y) < 1) continue; spur.push(p); const alt = spur.find(z => p.t - z.t < 90) || a; vor < .3 && szene.zug && szene.zug(a, p, Math.hypot(p.x - alt.x, p.y - alt.y)); Object.assign(finger, p)
+    const p = punkt(q), a = spur[spur.length - 1] || p; if (Math.hypot(p.x - a.x, p.y - a.y) < 1) continue; spur.push(p); const alt = spur.find(z => p.t - z.t < 90) || a; (vor < .3 || szene.davor) && szene.zug && szene.zug(a, p, Math.hypot(p.x - alt.x, p.y - alt.y)); Object.assign(finger, p)
   }
 });
-const hoch = e => { if (e.pointerId !== zeiger) return; zeiger = null; finger.an = false; const p = punkt(e); if (e.type === 'pointerup' && runter && Math.hypot(p.x - runter.x, p.y - runter.y) < 14 && p.t - runter.t < 600 && vor < .3) { if (dialogOk && !(szene.durch && szene.durch())) dialogOk(); else szene.tipp && szene.tipp(p) } szene.hoch && szene.hoch(p) };
+const hoch = e => { if (e.pointerId !== zeiger) return; zeiger = null; finger.an = false; const p = punkt(e); if (e.type === 'pointerup' && runter && Math.hypot(p.x - runter.x, p.y - runter.y) < 14 && p.t - runter.t < 600 && (vor < .3 || szene.davor)) { if (dialogOk && !(szene.durch && szene.durch())) dialogOk(); else szene.tipp && szene.tipp(p) } szene.hoch && szene.hoch(p) };
 cv.addEventListener('pointerup', hoch); cv.addEventListener('pointercancel', hoch);
 addEventListener('pointerup', () => Ton.wecken(), true); addEventListener('touchend', () => Ton.wecken(), true);
 document.addEventListener('contextmenu', e => e.target.tagName !== 'INPUT' && e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());
