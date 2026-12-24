@@ -8,8 +8,12 @@ let s = 1, VW = 390, VH = 844, links = 0, oben = 0, dpr = 1, zeit = 0;
 
 /* ---- Bilder ---- */
 const B = {};
-const lade = n => B[n] || (B[n] = new Promise(ok => { const i = new Image(); i.onload = () => { B[n] = i; ok(i) }; i.onerror = () => { delete B[n]; ok() }; i.src = 'bilder/' + n + '.webp' }));
+const lade = n => B[n] || (B[n] = new Promise(ok => { let v = 0; const los = () => { const i = new Image(); i.onload = () => { B[n] = i; ok(i) }; i.onerror = () => ++v < 6 ? setTimeout(los, 500 * v) : (setTimeout(() => delete B[n], 3000), ok()); i.src = 'bilder/' + n + '.webp' }; los() }));
 const ladeAlle = l => Promise.all(l.map(lade));
+// Wie ladeAlle, zeigt aber nach kurzer Zeit einen Hinweis, wenn die Verbindung langsam ist
+const brauche = async l => { const t = setTimeout(() => zeig('#warten'), 450); await ladeAlle(l); clearTimeout(t); zeig('#warten', false) };
+const raumBilder = r => { const R = RUNDEN[r]; return [R.raum, R.raum + '_d', R.kul[0], R.kul[0] + '_d', R.spur[0], R.spur[0] + '_d', 'schleife', 'w_akt' + (r + 1), ...({ truhe: ['truhe_auf', 'truhe_zu'], kiste: ['kiste'], schachtel: ['schachtel_u', 'schachtel_d'] }[R.beh[0]]).flatMap(n => [n, n + '_d'])] };
+const LUNA = ['strahl', 'schein', 'luna_k', 'luna_arm', 'luna_kopf', 'luna_kopf2', 'leni', 'leni2', 'w_luna', 'w_finale'], kuechenBilder = w => ['bg_' + w, 'g_' + w, 'cloche', ...KUECHE[w].fund.concat(KUECHE[w].mehr).map(z => 'z_' + z)];
 // Zeichnet ein Bild so, dass sein Nullpunkt auf x,y liegt
 function mal(n, x, y, q = 1, r = 0, a = 1, k = X, qy = Math.abs(q)) {
   const i = B[n], m = BILDER[n]; if (!m || !i || !i.width) { if (m && !i) lade(n); return }
@@ -272,21 +276,21 @@ const wechsel = async (f) => { await vorhang(1); worte = []; stuecke = []; teile
 const waehle = () => new Promise(ok => { const n = $('#karte .netz'); n.innerHTML = ''; for (const k in KUECHE) { const b = document.createElement('button'); b.innerHTML = `<img alt="" src="bilder/m_${k}.webp"><span>${KUECHE[k].name}</span>`; b.onclick = () => { zeig('#karte', false); Ton.fund(); ok(k) }; n.append(b) } zeig('#karte') });
 async function spiel(ab = 0, wahl = null) {
   zeig('#start', false); if (!wahl) { szene = { mal: szene.mal }; Ton.lied('ouv', 1); wahl = await waehle(); merke({ wahl, runde: 0 }) }
-  const K = KUECHE[wahl], laden = ladeAlle(['bg_' + wahl, 'g_' + wahl, 'cloche', ...K.fund.concat(K.mehr).map(z => 'z_' + z)]); await laden;
+  const K = KUECHE[wahl]; await brauche([...GEMEIN, ...kuechenBilder(wahl)]);
   if (ab === 0) {
-    await ladeAlle(['raum1', 'raum1_d', 'strahl']); let dunkel = 0; const buehne = { mal(dt) { buehneHinten(wahl); buehneVorn(zeit * 2); if (dunkel) { X.fillStyle = `rgba(3,4,22,${Math.min(.93, (zeit - dunkel) * 3)})`; X.fillRect(links, oben, VW, VH) } } };
+    ladeAlle(raumBilder(0)); let dunkel = 0; const buehne = { mal(dt) { buehneHinten(wahl); buehneVorn(zeit * 2); if (dunkel) { X.fillStyle = `rgba(3,4,22,${Math.min(.93, (zeit - dunkel) * 3)})`; X.fillRect(links, oben, VW, VH) } } };
     szene = buehne; await warte(.1); await vorhang(0); Ton.applaus(1.6, .7); await sag('Der Labrador', 'Willkommen zur Premiere, Rika! Gleich beginnt die große Küchenoper.'.replace('Rika', TEXTE.name)); Ton.lied('stille'); Ton.dunkel(); dunkel = zeit; await warte(.9); Ton.muh(.09); await warte(1);
     await sag('Der Labrador', 'Wuff! Die Partitur ist weg! Und auf der Rückseite stand das Geheimrezept.'); await sag('Der Labrador', 'Ein Phantom geht um. Nimm dein Messer und die Laterne. Ich komme mit!'); Ton.wuff();
   }
   for (let r = ab; r < 3; r++) {
-    merke({ runde: r }); const R = RUNDEN[r]; await ladeAlle([R.raum, R.raum + '_d', R.kul[0], R.kul[0] + '_d', R.spur[0], R.spur[0] + '_d', 'schleife', ...({ truhe: ['truhe_auf', 'truhe_zu'], kiste: ['kiste'], schachtel: ['schachtel_u', 'schachtel_d'] }[R.beh[0]]).flatMap(n => [n, n + '_d'])]);
-    let S; await wechsel(() => { S = sucheSzene(r, wahl); Ton.lied('schleich', r + 1, .3); plaetze(K.fund, r); $('#stand').innerHTML = ''; zeig('#plaetze'); zeig('#auftrag'); zeig('#leiste'); return S }); if (RUNDEN[r + 1]) ladeAlle([RUNDEN[r + 1].raum, RUNDEN[r + 1].raum + '_d']); await S.ende;
-    await ladeAlle(['w_akt' + (r + 1)]); let C; Ton.lied('stille'); await vorhang(1); zeig('#plaetze', false); zeig('#auftrag', false); worte = []; stuecke = []; teile = []; szene = C = schnittSzene(r, wahl); vorhang(0); await C.ende;
+    merke({ runde: r }); await brauche(raumBilder(r));
+    let S; await wechsel(() => { S = sucheSzene(r, wahl); Ton.lied('schleich', r + 1, .3); plaetze(K.fund, r); $('#stand').innerHTML = ''; zeig('#plaetze'); zeig('#auftrag'); zeig('#leiste'); return S }); await S.ende;
+    ladeAlle(r < 2 ? raumBilder(r + 1) : LUNA); let C; Ton.lied('stille'); await vorhang(1); zeig('#plaetze', false); zeig('#auftrag', false); worte = []; stuecke = []; teile = []; szene = C = schnittSzene(r, wahl); vorhang(0); await C.ende;
   }
   await finale(wahl);
 }
 async function finale(wahl) {
-  merke({ runde: 3 }); await ladeAlle(['strahl', 'schein', 'luna_k', 'luna_arm', 'luna_kopf', 'luna_kopf2', 'leni', 'leni2', 'w_luna', 'w_finale']); zeig('#leiste', false); let S;
+  merke({ runde: 3 }); await brauche([...GEMEIN, ...LUNA]); zeig('#leiste', false); let S;
   await wechsel(() => { Ton.lied('stille'); return S = lunaSzene(wahl) }); await warte(.7); sag('Der Labrador', 'Psst. Da leuchtet etwas. Tipp auf das Herz!'); spaeter(8, () => S.aufdecken()); await S.herz; dialogZu();
   Ton.tusch(); schnipsel(195, 400, 70, BUNT, 520); await warte(.8); S.zeigTitel(); Ton.muh(.26); Ton.applaus(2.2, .7); await warte(1.5);
   await sag('Luna', 'Muh. Ertappt! Ich bin das Phantom. Das Rezept lag da so herum, und ich hatte Hunger.'); S.schlucken(); await warte(.7); S.demaskieren(); Ton.muh(.13, 1.55);
@@ -298,12 +302,12 @@ async function finale(wahl) {
 const auftragGericht = () => { $('#leiste').classList.remove('weg'); zeig('#auftrag'); zeig('#plaetze', false); $('#stand').innerHTML = ''; auftrag('Tipp auf die Haube!') };
 const dunkelSzene = () => ({ mal() { X.fillStyle = '#1b0a1c'; X.fillRect(links, oben, VW, VH); const g = X.createRadialGradient(195, 440, 20, 195, 440, 420); g.addColorStop(0, 'rgba(255,190,100,.4)'); g.addColorStop(1, 'rgba(120,20,50,0)'); X.fillStyle = g; X.fillRect(links, oben, VW, VH); mal('vor_l', links - 40, 0); X.save(); X.translate(links + VW + 40 - 390, 0); mal('vor_r', 0, 0); X.restore() } });
 async function kurswahl() {
-  zeig('#leiste', false); await wechsel(dunkelSzene); await ladeAlle(['band', 'schleife', ...TEXTE.kurse.map(k => 'pl_' + k.bild)]);
+  zeig('#leiste', false); await wechsel(dunkelSzene); await brauche(['band', 'schleife', ...TEXTE.kurse.map(k => 'pl_' + k.bild)]);
   const k = await new Promise(ok => {
     const b = $('#band'), p = $('#punkte'); b.innerHTML = p.innerHTML = ''; TEXTE.kurse.forEach((k, i) => { const e = document.createElement('button'); e.setAttribute('aria-label', k.name || 'Eigener Wunsch'); e.innerHTML = `<img alt="" src="bilder/pl_${k.bild}.webp">`; e.onclick = async () => { Ton.klick(); if (k.name) { zeig('#plakate', false); return ok(k) } zeig('#plakate', false); zeig('#wunsch'); $('#eigen').focus(); $('#zurueck').onclick = () => { zeig('#wunsch', false); zeig('#plakate') }; $('#wunsch form').onsubmit = v => { v.preventDefault(); const t = $('#eigen').value.trim(); if (!t) return $('#eigen').focus(); $('#eigen').blur(); zeig('#wunsch', false); ok({ ...k, name: /kurs/i.test(t) ? t : 'Kochkurs: ' + t }) } }; b.append(e); p.append(document.createElement('i')) });
     b.onscroll = () => { const m = b.scrollLeft + b.clientWidth / 2; let j = 0, d = 1e9;[...b.children].forEach((e, i) => { const q = Math.abs(e.offsetLeft + e.offsetWidth / 2 - m); if (q < d) { d = q; j = i } });[...p.children].forEach((e, i) => e.classList.toggle('an', i === j)) }; zeig('#plakate'); b.scrollLeft = 0; b.onscroll()
   });
-  await ladeAlle(['pl_' + k.bild, KUECHE[k.bild] ? 'g_' + k.bild : 'cloche']); let S; teile = []; szene = S = bandSzene(k.bild); Ton.lied('stille'); await S.ende; merke({ kurs: k, runde: 5 }); gutschein(k);
+  await brauche(['pl_' + k.bild, KUECHE[k.bild] ? 'g_' + k.bild : 'cloche']); let S; teile = []; szene = S = bandSzene(k.bild); Ton.lied('stille'); await S.ende; merke({ kurs: k, runde: 5 }); gutschein(k);
 }
 function gutschein(k) {
   const z = $('#zettel'), t = (q, w) => { const e = z.querySelector(q); e.textContent = w; e.style.display = w ? '' : 'none' }; t('h1', TEXTE.gutscheinTitel); t('.fuer', (TEXTE.name ? `für ${TEXTE.name}: ` : '') + TEXTE.gutscheinText); t('.kurs', k.name); t('.oper', `„${k.oper}“`); t('.gruss', TEXTE.gruss); t('.von', TEXTE.absender);
@@ -320,7 +324,7 @@ async function bildSichern(k) {
 const titelSzene = szene;
 function titelbild() {
   szene = titelSzene; vor = vorZiel = 1; Ton.lied('stille'); zeig('#start'); const w = $('#weiter'), r = stand.runde; let f = null;
-  if (stand.kurs) { w.textContent = 'Zum Gutschein'; f = async () => { zeig('#start', false); szene = dunkelSzene(); await ladeAlle(TEXTE.kurse.map(k => 'pl_' + k.bild)); gutschein(stand.kurs); vorhang(0) } } else if (stand.wahl && r > 0) { w.textContent = r > 3 ? 'Zur Kurswahl' : r === 3 ? 'Weiter zum Finale' : `Weiter mit Akt ${r + 1}`; f = async () => { zeig('#start', false); if (r > 3) return kurswahl(); if (r === 3) { const K = KUECHE[stand.wahl]; await ladeAlle(['bg_' + stand.wahl, 'g_' + stand.wahl, 'cloche', ...K.fund.concat(K.mehr).map(z => 'z_' + z)]); return finale(stand.wahl) } spiel(r, stand.wahl) } }
+  if (stand.kurs) { w.textContent = 'Zum Gutschein'; f = async () => { zeig('#start', false); szene = dunkelSzene(); await brauche([...GEMEIN, 'cloche']); gutschein(stand.kurs); vorhang(0) } } else if (stand.wahl && r > 0) { w.textContent = r > 3 ? 'Zur Kurswahl' : r === 3 ? 'Weiter zum Finale' : `Weiter mit Akt ${r + 1}`; f = async () => { zeig('#start', false); if (r > 3) return kurswahl(); if (r === 3) { await brauche(kuechenBilder(stand.wahl)); return finale(stand.wahl) } spiel(r, stand.wahl) } }
   zeig('#weiter', !!f); w.onclick = () => { Ton.wecken(); f() }; $('#los').onclick = () => { Ton.wecken(); Ton.applaus(1.2, .4); spiel() };
 }
 
@@ -332,4 +336,4 @@ function bild(j) {
 }
 addEventListener('resize', groesse); if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (document.activeElement !== $('#eigen')) groesse() });
 document.addEventListener('visibilitychange', () => { Ton.pause(document.hidden); vorher = performance.now() });
-groesse(); ladeAlle(GEMEIN).then(() => { zeig('#laden', false); titelbild(); ladeAlle(['m_it', 'm_in', 'm_or', 'm_bu']) }); requestAnimationFrame(bild);
+groesse(); ladeAlle(['titel', 'zu', 'hundkopf']).then(() => { zeig('#laden', false); titelbild(); ladeAlle(['m_it', 'm_in', 'm_or', 'm_bu']).then(() => ladeAlle(GEMEIN)).then(() => ladeAlle(raumBilder(0))) }); requestAnimationFrame(bild);

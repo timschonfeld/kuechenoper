@@ -57,6 +57,8 @@ h2{margin:0;font-size:31px;line-height:1.1;font-weight:700;font-style:italic;col
 #knoepfe{display:grid;gap:10px;width:100%;max-width:390px;margin:0 0 auto;flex:none}
 #knoepfe div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #knoepfe .knopf.leise{padding:8px 6px;font-size:18px}
+#warten{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:8;padding:12px 22px;font-size:21px;font-style:italic;white-space:nowrap;animation:puls 1.4s ease-in-out infinite}
+@keyframes puls{50%{opacity:.65}}
 #laden{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:#5d0a18;color:var(--creme);font-size:24px;font-style:italic}
 </style></head><body>
 <div id="rahmen">
@@ -71,6 +73,7 @@ h2{margin:0;font-size:31px;line-height:1.1;font-weight:700;font-style:italic;col
 <button id="dialog" class="papier weg" aria-live="polite"><b></b><span></span><small>Weiter ›</small></button>
 <span id="stumm-hinweis" class="papier weg">Ton ist aus</span>
 <button id="ton" aria-label="Ton an oder aus"></button>
+<div id="warten" class="papier weg" role="status">Das Orchester stimmt …</div>
 <div id="laden">Das Orchester stimmt …</div>
 </div>
 <script src="bilder.js"></script><script src="texte.js"></script><script src="ton.js"></script><script src="spiel.js"></script>
